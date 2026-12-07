@@ -845,6 +845,51 @@ export const calendarEvents: CalendarEvent[] = [
       'José Méndez, Ricardo Barrera, Alejandro Sotillet y Alejandro Díaz cuentan cómo la IA está cambiando los equipos de producto y el sistema de diseño de BBVA. Después, José y Ricardo conversan con Salvador Serrano, de Modulor Studios, y el público; el encuentro termina tomando algo juntos.',
   },
   {
+    title: 'MadUX - When The Old System Feels Faster',
+    date: '2026-12-08',
+    time: '18:00',
+    endTime: '21:30',
+    location: 'SANTANERA Speciality Coffee, Avenida de América 27, local A',
+    url: 'https://luma.com/05ennwg2',
+    image: '/events/madux-old-system-faster.png',
+    description:
+      'Dea Minadze discusses designing internal banking tools and why experienced staff can prefer a familiar system even when its replacement takes fewer clicks. MadUX celebrates its first anniversary with this free talk in English.',
+  },
+  {
+    title: 'Terapia de grupo de la IA · Consumo a escala: qué funcionó, qué no y qué aprendimos',
+    date: '2026-12-10',
+    time: '12:30',
+    endTime: '15:00',
+    location: 'Shakers Madrid, Calle de Zurbano 71, Chamberí',
+    url: 'https://luma.com/0vjam7nn',
+    image: '/events/shakers-terapia-ia-consumo-escala.png',
+    private: true,
+    description:
+      'Responsables técnicos de Aurgi, Nestlé y Civitatis comparten qué aplicaciones de IA han llevado a producción y qué pilotos han fallado en retail y gran consumo, con Eduardo García-Garzón como moderador. Encuentro privado para responsables técnicos y de producto, con preguntas del público y comida al terminar.',
+  },
+  {
+    title: 'Humans in the Loop · i = 2',
+    date: '2026-12-10',
+    time: '18:00',
+    endTime: '21:00',
+    location: 'Orbitant, Torre Emperador, Paseo de la Castellana 259D, planta 9',
+    url: 'https://luma.com/tn5fry9e',
+    image: '/events/humans-in-the-loop-2.png',
+    description:
+      'DevExpert reúne a desarrolladores para compartir experiencias con IA: cómo verificar el código de los agentes y mantener la seguridad, la calidad y el conocimiento del equipo. Charlas de Roberto Morais, Dachi Gogotchuri y Gabriel Becerra, con tiempo para conversar al terminar.',
+  },
+  {
+    title: 'Madrid | Claude Meetup | Aniversario MCP',
+    date: '2026-12-11',
+    time: '18:00',
+    endTime: '20:30',
+    location: 'Igeneris, Calle de Larra 12, 1D, Justicia',
+    url: 'https://luma.com/claude-dxqk',
+    image: '/events/claude-meetup-aniversario-mcp.png',
+    description:
+      'María García-Puente y Javi Gascón explican cómo crear un MCP y qué puede aportar a un negocio, con el conector de datos de medicamentos de la AEMPS como ejemplo. Después, los asistentes entran desde Claude a un bar MCP con mesas temáticas; trae portátil y tu cuenta de Claude.',
+  },
+  {
     title: 'Claude Community × Nova Hackathon: Reinventing Networking',
     date: '2026-12-11',
     time: '18:00',
@@ -853,5 +898,16 @@ export const calendarEvents: CalendarEvent[] = [
     image: '/events/claude-nova-hackathon.png',
     description:
       'A Claude Code hackathon from December 11 to 13 to build working prototypes that rethink how professionals meet and connect, using a dataset and talent search API from Nova. Doors open Friday at 18:00, with demos on Sunday at 15:00; bring your laptop, and food and drinks are provided.',
+  },
+  {
+    title: 'AI Founders Week · Día 1 🚀',
+    date: '2026-12-14',
+    time: '15:00',
+    endTime: '20:00',
+    location: 'Madrid Innovation Lab, Calle de Bravo Murillo 39, Chamberí',
+    url: 'https://luma.com/yy235k2y',
+    image: '/events/ai-founders-week-dia-1.png',
+    description:
+      'Primera jornada de AI Founders Week, con coworking y un taller de Grok Bot para investigar y validar una idea antes de construir el MVP. Después hay trabajo individual o en equipo y una Builder Clinic para recibir comentarios de expertos y otros participantes; trae portátil.',
   },
 ];
