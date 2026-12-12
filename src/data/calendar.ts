@@ -910,4 +910,15 @@ export const calendarEvents: CalendarEvent[] = [
     description:
       'Primera jornada de AI Founders Week, con coworking y un taller de Grok Bot para investigar y validar una idea antes de construir el MVP. Después hay trabajo individual o en equipo y una Builder Clinic para recibir comentarios de expertos y otros participantes; trae portátil.',
   },
+  {
+    title: 'Meetup Xmas Edition: IA y Accesibilidad en Proyectos Legacy',
+    date: '2026-12-14',
+    time: '18:45',
+    endTime: '21:00',
+    location: 'Next Digital, Paseo de la Habana 9, Madrid',
+    url: 'https://gdg.community.dev/events/details/google-gdg-madrid-presents-meetup-xmas-edition-ia-y-accesibilidad-en-proyectos-legacy/',
+    image: '/events/gdg-madrid-banner.png',
+    description:
+      'Moisés Martínez abre el encuentro de GDG Madrid con una charla sobre IA. Después, Arantxa Delgado explica cómo mejorar la accesibilidad de aplicaciones existentes con cambios pequeños.',
+  },
 ];
