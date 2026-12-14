@@ -921,4 +921,15 @@ export const calendarEvents: CalendarEvent[] = [
     description:
       'Moisés Martínez abre el encuentro de GDG Madrid con una charla sobre IA. Después, Arantxa Delgado explica cómo mejorar la accesibilidad de aplicaciones existentes con cambios pequeños.',
   },
+  {
+    title: 'Construyendo sin filtros #18: De tu bolsillo a la primera ronda',
+    date: '2026-12-15',
+    time: '18:30',
+    endTime: '21:00',
+    location: 'Aticco Castellana, Paseo de la Castellana 268, Chamartín',
+    url: 'https://luma.com/zwnvbhmn',
+    image: '/events/construyendo-sin-filtros-18.png',
+    description:
+      'Emilio Froján (Velca) y Javier Ausín (Bcas) cuentan cómo decidieron cuándo buscar inversión externa y qué aprendieron al preparar su primera ronda. Después habrá preguntas del público y tiempo para conocer a otros fundadores.',
+  },
 ];
