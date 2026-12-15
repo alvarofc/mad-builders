@@ -932,4 +932,15 @@ export const calendarEvents: CalendarEvent[] = [
     description:
       'Emilio Froján (Velca) y Javier Ausín (Bcas) cuentan cómo decidieron cuándo buscar inversión externa y qué aprendieron al preparar su primera ronda. Después habrá preguntas del público y tiempo para conocer a otros fundadores.',
   },
+  {
+    title: 'Cañas a la Madrileña XVII - Xmas Edition',
+    date: '2026-12-16',
+    time: '19:00',
+    endTime: '22:00',
+    location: 'Mad Tech Campus, Paseo de la Chopera 14, Matadero',
+    url: 'https://luma.com/zo9m7xvk',
+    image: '/events/canas-a-la-madrilena-xvii.jpg',
+    description:
+      'Cañas a la Madrileña despide el año en Matadero con una tarde para tomar algo y conocer a otras personas que trabajan en tecnología o están montando una empresa en Madrid.',
+  },
 ];

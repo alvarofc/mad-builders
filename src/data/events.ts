@@ -31,6 +31,17 @@ export interface CommunityEvent {
 
 export const events: CommunityEvent[] = [
   {
+    slug: 'mad-builders-cafe-ai-founders-week',
+    title: 'mad.builders café X AI Founders Week',
+    date: '2026-12-17',
+    time: '10:00',
+    endTime: '14:00',
+    location: 'Madrid Innovation Lab, Calle de Bravo Murillo 39, Chamberí',
+    luma: 'https://luma.com/pc0lcrrv',
+    blurb:
+      'Bring your laptop and work alongside other founders at our last café of the year. Join the talks on the main stage or show what you’re building, even if it’s still a work in progress.',
+  },
+  {
     slug: 'madrid-open-vol-1',
     title: 'Madrid Open - Vol.1',
     date: '2026-10-03',
