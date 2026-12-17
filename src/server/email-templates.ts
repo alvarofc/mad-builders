@@ -42,6 +42,23 @@ export function renderEmail(kind: EmailKind, {
   };
   const { subject, label, paragraphs, cta, path, note } = messages[kind];
   const reason = kind === 'welcome' ? 'You’re receiving this because you joined mad.builders.' : 'You’re receiving this because you have weekly reminders enabled.';
+  return renderShell({ subject, label, paragraphs, cta, href: `${site}${path}`, note, reason, unsubscribeUrl });
+}
+
+// Reply to someone who asked to join the WhatsApp group. Not a list email, so no unsubscribe link.
+export function renderWhatsappInvite({ name, inviteUrl }: { name: string; inviteUrl: string }) {
+  if (new URL(inviteUrl).protocol !== 'https:') throw new Error('Invite URL must use HTTPS');
+  return renderShell({
+    subject: 'You’re in. Here’s the WhatsApp group', label: 'mad.builders community',
+    paragraphs: [`Hi ${name}, thanks for telling us what you’re working on.`, 'The group is where builders in Madrid share progress, ask for help and hear about events first. Say hi when you join and tell people what you’re building.'],
+    cta: 'Join the WhatsApp group', href: inviteUrl, note: 'Please keep this link to yourself. Anyone else can ask to join at mad.builders/join.',
+    reason: 'You’re receiving this because you asked to join the mad.builders WhatsApp group.',
+  });
+}
+
+function renderShell({ subject, label, paragraphs, cta, href, note, reason, unsubscribeUrl }: {
+  subject: string; label: string; paragraphs: string[]; cta: string; href: string; note: string; reason: string; unsubscribeUrl?: string;
+}) {
   const body = paragraphs.map((paragraph) => `<p style="margin:0 0 18px;font-size:18px;line-height:1.6;">${escapeHtml(paragraph)}</p>`).join('');
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(subject)}</title></head>
@@ -53,15 +70,15 @@ export function renderEmail(kind: EmailKind, {
 <tr><td><p style="margin:0 0 16px;font:12px/1.5 'Courier New',monospace;letter-spacing:1px;text-transform:uppercase;">${escapeHtml(label)}</p>
 <h1 style="margin:0 0 28px;font-size:36px;line-height:1.15;letter-spacing:-1px;font-weight:600;">${escapeHtml(subject)}</h1>
 ${body}
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px 0 24px;"><tr><td bgcolor="${green}" style="border-radius:4px;mso-padding-alt:16px 24px;"><a href="${site}${path}" style="display:inline-block;padding:16px 24px;border:1px solid ${green};border-radius:4px;color:${cream};background-color:${green};font:14px/1.3 'Courier New',monospace;text-decoration:none;font-weight:bold;">${escapeHtml(cta)} &rarr;</a></td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px 0 24px;"><tr><td bgcolor="${green}" style="border-radius:4px;mso-padding-alt:16px 24px;"><a href="${escapeHtml(href)}" style="display:inline-block;padding:16px 24px;border:1px solid ${green};border-radius:4px;color:${cream};background-color:${green};font:14px/1.3 'Courier New',monospace;text-decoration:none;font-weight:bold;">${escapeHtml(cta)} &rarr;</a></td></tr></table>
 <p style="margin:0;font-size:13px;line-height:1.6;">${escapeHtml(note)}</p></td></tr>
 <tr><td style="padding-top:44px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid ${green};padding-top:22px;">
 <p style="margin:0 0 8px;font-size:13px;line-height:1.6;">mad.builders<br>The builders’ house in Madrid.</p>
 <p style="margin:0 0 16px;font-size:12px;line-height:1.6;"><a href="${site}" style="color:${green};text-decoration:underline;">Visit mad.builders</a></p>
-<p style="margin:0;font-size:11px;line-height:1.6;">${escapeHtml(reason)} <a href="${escapeHtml(unsubscribeUrl)}" style="color:${green};text-decoration:underline;">Unsubscribe</a></p>
+<p style="margin:0;font-size:11px;line-height:1.6;">${escapeHtml(reason)}${unsubscribeUrl ? ` <a href="${escapeHtml(unsubscribeUrl)}" style="color:${green};text-decoration:underline;">Unsubscribe</a>` : ''}</p>
 </td></tr></table></td></tr></table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>`;
-  const text = [subject, ...paragraphs, `${cta}: ${site}${path}`, note, 'mad.builders\nThe builders’ house in Madrid.', `Visit mad.builders: ${site}`, reason, `Unsubscribe: ${unsubscribeUrl}`].join('\n\n');
+  const text = [subject, ...paragraphs, `${cta}: ${href}`, note, 'mad.builders\nThe builders’ house in Madrid.', `Visit mad.builders: ${site}`, reason, ...(unsubscribeUrl ? [`Unsubscribe: ${unsubscribeUrl}`] : [])].join('\n\n');
   return { subject, html, text };
 }

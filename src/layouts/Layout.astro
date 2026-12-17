@@ -90,7 +90,7 @@ const iconFor = (icon: string) => socialIcons[`../assets/logos/socials/${icon}.s
             if (!icon) return null;
             const img = <img src={icon.src} alt={s.label} title={s.label} />;
             return s.url ? (
-              <a href={s.url} target="_blank" rel="noopener" aria-label={s.label}>{img}</a>
+              <a href={s.url} target={s.url.startsWith('/') ? undefined : '_blank'} rel="noopener" aria-label={s.label}>{img}</a>
             ) : (
               img
             );

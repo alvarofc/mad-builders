@@ -1,0 +1,155 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/product.css';
+import { externalLinks } from '../data/site';
+import { socialPlatforms } from '../lib/socials';
+import { allowAnonymousWrite } from '../server/rate-limit';
+import { parseApplication, submitApplication } from '../server/whatsapp';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+let error = '';
+let values: Record<string, string> = {};
+
+if (Astro.request.method === 'POST') {
+  if (Astro.request.headers.get('origin') !== Astro.url.origin) {
+    error = 'This request could not be verified. Reload the page and try again.';
+  } else {
+    const form = new URLSearchParams(await Astro.request.text());
+    values = Object.fromEntries(form);
+    // Hidden from people. Bots that fill every field get a fake success.
+    if (form.get('fax')) return Astro.redirect('/join?sent=1', 303);
+    const parsed = parseApplication(form);
+    if (typeof parsed === 'string') {
+      error = parsed;
+    } else if (!(await allowAnonymousWrite(Astro.request, 'whatsapp-join'))) {
+      error = 'Too many requests. Try again in a minute.';
+    } else {
+      try {
+        await submitApplication(parsed);
+        return Astro.redirect('/join?sent=1', 303);
+      } catch (cause) {
+        console.error('whatsapp application failed', cause);
+        error = 'We couldn’t save your request. Try again in a minute.';
+      }
+    }
+  }
+  Astro.response.status = 400;
+}
+
+const sent = Astro.url.searchParams.has('sent') && !error;
+---
+
+<Layout
+  title="Join the WhatsApp group - mad.builders"
+  description="Ask to join the mad.builders WhatsApp group. Tell us who you are and what you're building, and we'll email you the invite."
+>
+  <div class="work-page">
+    <header class="work-hero">
+      <div class="wrap">
+        <p class="work-kicker">whatsapp community</p>
+        <h1 class="work-title">{sent ? 'Request sent.' : 'Join the WhatsApp group'}</h1>
+        <p class="work-intro">
+          {sent
+            ? 'Thanks. A person reads every request. If it’s a fit, the invite link lands in your inbox.'
+            : 'Builders in Madrid use it to share progress, ask for help and hear about events first. Tell us who you are and what you’re working on. We read every request by hand and email the invite if it’s a fit.'}
+        </p>
+      </div>
+    </header>
+
+    <section class="wrap join-shell">
+      {sent ? (
+        <p class="work-copy">
+          Nothing back after a week? Check your spam folder, then write to us on
+          <a href={externalLinks.x} target="_blank" rel="noopener">X</a>.
+          In the meantime, <a href={externalLinks.luma} target="_blank" rel="noopener">see our upcoming events</a>.
+        </p>
+      ) : (
+        <form class="work-form" method="post" action="/join">
+          {error && <p class="join-error" role="alert">{error}</p>}
+          <label class="work-field">
+            <span>your name</span>
+            <input name="name" value={values.name ?? ''} minlength="2" maxlength="80" autocomplete="name" required />
+          </label>
+          <label class="work-field">
+            <span>email</span>
+            <input name="email" type="email" value={values.email ?? ''} maxlength="254" autocomplete="email" required />
+            <small>We send the invite here. Nothing else.</small>
+          </label>
+
+          <fieldset class="join-socials">
+            <legend>where can we find you?</legend>
+            <small>Add at least one. It’s how we check you’re a real person.</small>
+            {socialPlatforms.map(({ key, label, placeholder }) => (
+              <label class="work-field">
+                <span>{label}</span>
+                <input name={key} type="url" inputmode="url" value={values[key] ?? ''} placeholder={placeholder} maxlength="2048" />
+              </label>
+            ))}
+          </fieldset>
+
+          <label class="work-field">
+            <span>what are you working on?</span>
+            <textarea name="building" minlength="20" maxlength="1000" required>{values.building ?? ''}</textarea>
+            <small>Your project or company, what it does and how far along it is. Investing, or working at a startup? Tell us that.</small>
+          </label>
+
+          <label class="join-trap" aria-hidden="true">
+            fax <input name="fax" tabindex="-1" autocomplete="off" />
+          </label>
+
+          <div>
+            <button class="work-button" type="submit">send request</button>
+          </div>
+        </form>
+      )}
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .join-shell {
+    padding-top: 40px;
+    padding-bottom: 72px;
+  }
+
+  .join-socials {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  .join-socials legend {
+    margin-bottom: 4px;
+    padding: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .join-socials > small {
+    margin-top: -8px;
+    color: var(--green-faint);
+    font-size: 13px;
+  }
+
+  .join-socials .work-field > span {
+    color: var(--green-dim);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .join-error {
+    margin: 0;
+    color: var(--status-error);
+    font-weight: 500;
+  }
+
+  .join-trap {
+    position: absolute;
+    left: -9999px;
+  }
+</style>

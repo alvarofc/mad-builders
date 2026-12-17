@@ -34,6 +34,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
     path.startsWith('/builders') ||
     path.startsWith('/api/profile') ||
     path === '/api/moderation' ||
+    path === '/join/review' ||
+    path === '/api/whatsapp-review' ||
     path === '/api/commitment' ||
     path === '/api/project' ||
     path === '/api/socials' ||
