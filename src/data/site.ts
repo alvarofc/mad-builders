@@ -1,5 +1,4 @@
 export const externalLinks = {
-  whatsapp: 'https://chat.whatsapp.com/HvbO3AbATu53tUvHF53q84',
   x: 'https://x.com/madbuilders_',
   linkedin: 'https://www.linkedin.com/company/madbuilders',
   luma: 'https://luma.com/madbuilders',
@@ -12,12 +11,13 @@ export const site = {
   description:
     'The builders\' house, where builders, founders and VCs meet in the heart of Madrid. AI, hardware & robotics, healthtech, digital assets.',
 
-  whatsapp: externalLinks.whatsapp,
+  // The invite link is private (WHATSAPP_INVITE_URL). People ask to join here first.
+  whatsapp: '/join',
   lumaCalendar: externalLinks.luma,
 
   // Footer links.
   socials: [
-    { label: 'whatsapp', icon: 'whatsapp', url: externalLinks.whatsapp },
+    { label: 'whatsapp', icon: 'whatsapp', url: '/join' },
     { label: 'x', icon: 'x', url: externalLinks.x },
     { label: 'linkedin', icon: 'linkedin', url: externalLinks.linkedin },
     { label: 'luma', icon: 'luma', url: externalLinks.luma },
