@@ -42,19 +42,31 @@ export function inSocialWeek(date: string, start: Date, now: Date) {
     && calendar.format(new Date(timestamp)) < followingMonday.toISOString().slice(0, 10);
 }
 
+function xConfig() {
+  switch (import.meta.env.X_SOCIAL_PROVIDER ?? 'twitterapi') {
+    case 'twitterapi': return { origin: 'https://api.twitterapi.io', key: import.meta.env.TWITTERAPI_IO_KEY };
+    case 'blipbird': return { origin: 'https://api.blipbird.com', key: import.meta.env.BLIPBIRD_API_KEY };
+  }
+}
+
+export function xReadsAvailable() {
+  return Boolean(xConfig()?.key?.trim());
+}
+
 export async function fetchSocialAccount(source: SocialAccount, now: Date): Promise<SocialSnapshot> {
   const { platform, scope } = source;
   const account = normalizeSocialUrl(source.account, platform, scope === 'company')!;
-  const key = platform === 'linkedin' ? import.meta.env.HARVESTAPI_KEY : import.meta.env.TWITTERAPI_IO_KEY;
+  const x = xConfig();
+  const key = platform === 'linkedin' ? import.meta.env.HARVESTAPI_KEY : x?.key?.trim();
   if (!key) throw new Error('provider_unavailable');
   const companyPage = scope === 'company';
   const handle = new URL(account).pathname.split('/').at(-1)!;
   const postsUrl = platform === 'linkedin'
     ? new URL(`https://api.harvestapi.io/linkedin/${companyPage ? 'company' : 'profile'}-posts`)
-    : new URL('https://api.twitterapi.io/twitter/user/last_tweets');
+    : new URL('/twitter/user/last_tweets', x?.origin);
   const profileUrl = platform === 'linkedin'
     ? new URL(`https://api.harvestapi.io/linkedin/${companyPage ? 'company' : 'profile'}`)
-    : new URL('https://api.twitterapi.io/twitter/user/info');
+    : new URL('/twitter/user/info', x?.origin);
   if (platform === 'linkedin') {
     postsUrl.searchParams.set(companyPage ? 'company' : 'profile', account);
     profileUrl.searchParams.set('url', account);
@@ -69,7 +81,7 @@ export async function fetchSocialAccount(source: SocialAccount, now: Date): Prom
     const request = () => fetch(url, { headers: { 'X-API-Key': key }, signal, redirect: 'error' });
     let response = await request();
     if (platform === 'x' && response.status === 429) {
-      // Free-tier TwitterAPI.io allows one request per five seconds. Retry only the rejected read.
+      // Keep the existing spacing and retry only the rejected read.
       const retryAfter = Number(response.headers.get('retry-after')) * 1000;
       if (retryAfter > 10_000) throw new Error('provider_rate_limited');
       await delay(Math.max(5100, Number.isFinite(retryAfter) ? retryAfter : 0), undefined, { signal });

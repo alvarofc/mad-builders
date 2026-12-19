@@ -1,4 +1,5 @@
 ---
+import { xReadsAvailable } from '../server/social-posts';
 import ProductLayout from '../layouts/ProductLayout.astro';
 import ShareButton from '../components/ShareButton.astro';
 import { getProjectInvite, listOwnedProjects } from '../server/projects';
@@ -19,7 +20,7 @@ const currentUser = Astro.locals.user;
 const currentProfile = currentUser ? await Astro.locals.timing.measure('profile', () => getProfileByUserId(currentUser.id)) : null;
 const personalSocials = currentUser && currentProfile ? await getUserSocialLinks(currentUser.id) : {};
 const socialEnabled = Boolean((import.meta.env.HARVESTAPI_KEY && (personalSocials.linkedin || currentProfile?.socialLinks?.linkedin))
-  || (import.meta.env.TWITTERAPI_IO_KEY && (personalSocials.x || currentProfile?.socialLinks?.x)));
+  || (xReadsAvailable() && (personalSocials.x || currentProfile?.socialLinks?.x)));
 const ownedProjects = currentUser ? await listOwnedProjects(currentUser.id) : [];
 const selectedWeekDate = Astro.url.searchParams.get('week');
 const buildState = currentProfile ? await Astro.locals.timing.measure('build_state', () => getBuildState(currentProfile.id, selectedWeekDate)) : null;

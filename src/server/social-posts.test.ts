@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { normalizeSocialUrl } from '../lib/socials';
-import { fetchSocialAccount, inSocialWeek, socialAccounts } from './social-posts';
+import { xReadsAvailable, fetchSocialAccount, inSocialWeek, socialAccounts } from './social-posts';
 vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn().mockResolvedValue(undefined) }));
 import { setTimeout as delay } from 'node:timers/promises';
 
@@ -154,4 +154,35 @@ it('starts each X read timeout only when the queue admits it', async () => {
     await result;
     expect(timeout).toHaveBeenCalledTimes(2);
   } finally { release(); timeout.mockRestore(); }
+});
+
+it('uses the selected X credentials for both the timeline and the follower count', async () => {
+  vi.stubEnv('X_SOCIAL_PROVIDER', 'blipbird');
+  vi.stubEnv('BLIPBIRD_API_KEY', 'timeline-key');
+  vi.stubEnv('TWITTERAPI_IO_KEY', 'legacy-key');
+  const fetch = vi.fn().mockImplementation(async (url: URL) => Response.json(url.pathname.endsWith('/info')
+    ? { data: { userName: 'Builder', followers: 23 } }
+    : { data: { tweets: [tweet('1', { isReply: true })] } }));
+  vi.stubGlobal('fetch', fetch);
+  expect(xReadsAvailable()).toBe(true);
+  const snapshot = await fetchSocialAccount(source, now);
+  expect(snapshot).toMatchObject({ followers: 23, posts: [{ isReply: true }], warnings: [] });
+  expect(fetch).toHaveBeenCalledTimes(2);
+  for (const [url, options] of fetch.mock.calls) {
+    expect(url.origin).toBe('https://api.blipbird.com');
+    expect(url.searchParams.get('userName')).toBe('builder');
+    expect(options).toMatchObject({ redirect: 'error', headers: { 'X-API-Key': 'timeline-key' } });
+    if (url.pathname.endsWith('/last_tweets')) expect(url.searchParams.get('includeReplies')).toBe('true');
+  }
+});
+
+it('disables X in settings and at read time when only the other key is set', async () => {
+  vi.stubEnv('X_SOCIAL_PROVIDER', 'blipbird');
+  vi.stubEnv('TWITTERAPI_IO_KEY', 'legacy-key');
+  vi.stubEnv('BLIPBIRD_API_KEY', '');
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  expect(xReadsAvailable()).toBe(false);
+  await expect(fetchSocialAccount(source, now)).rejects.toThrow('provider_unavailable');
+  expect(fetch).not.toHaveBeenCalled();
 });
