@@ -44,9 +44,16 @@ export function inSocialWeek(date: string, start: Date, now: Date) {
 
 function xConfig() {
   switch (import.meta.env.X_SOCIAL_PROVIDER ?? 'twitterapi') {
-    case 'twitterapi': return { origin: 'https://api.twitterapi.io', key: import.meta.env.TWITTERAPI_IO_KEY };
-    case 'blipbird': return { origin: 'https://api.blipbird.com', key: import.meta.env.BLIPBIRD_API_KEY };
+    case 'twitterapi': return { name: 'TwitterAPI.io', origin: 'https://api.twitterapi.io', key: import.meta.env.TWITTERAPI_IO_KEY };
+    case 'blipbird': return { name: 'Blipbird', origin: 'https://api.blipbird.com', key: import.meta.env.BLIPBIRD_API_KEY };
+    default:
+      console.error('Invalid X_SOCIAL_PROVIDER. Set twitterapi or blipbird. X reads are disabled.');
+      return undefined;
   }
+}
+
+export function xProviderName() {
+  return xConfig()?.name;
 }
 
 export function xReadsAvailable() {

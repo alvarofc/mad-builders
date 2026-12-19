@@ -186,3 +186,16 @@ it('disables X in settings and at read time when only the other key is set', asy
   await expect(fetchSocialAccount(source, now)).rejects.toThrow('provider_unavailable');
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it('warns about an invalid selector without logging its contents or enabling X', () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    vi.stubEnv('X_SOCIAL_PROVIDER', 'wrong-value');
+    vi.stubEnv('TWITTERAPI_IO_KEY', 'old-key');
+    expect(xReadsAvailable()).toBe(false);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('Invalid X_SOCIAL_PROVIDER'));
+    expect(JSON.stringify(error.mock.calls)).not.toMatch(/wrong-value|old-key/);
+  } finally {
+    error.mockRestore();
+  }
+});

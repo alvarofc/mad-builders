@@ -416,3 +416,11 @@ it('does not offer a welcome retry for a failed manual social refresh', async ()
   expect(container.querySelector('.coach-social-status')!.getAttribute('data-state')).toBe('error');
   expect(container.textContent).toContain('Refresh social activity');
 });
+
+it('names the configured recipient of X handles in the weekly check disclosure', async () => {
+  await act(async () => root.render(<WeeklyUpdateChat {...props} xProvider="Blipbird" />));
+  expect(container.textContent).toContain('We share X handles with Blipbird.');
+  expect(container.textContent).not.toContain('TwitterAPI.io');
+  await mount();
+  expect(container.textContent).not.toContain('We share X handles');
+});

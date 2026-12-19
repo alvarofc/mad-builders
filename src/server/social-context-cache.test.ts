@@ -74,3 +74,22 @@ it('shares provider claims across users and caps manual refreshes even across co
   expect(state.fetch).toHaveBeenCalledTimes(2);
   expect([...state.snapshots.values()].every(row => row.payload.followers === 1200)).toBe(true);
 });
+
+it('allows one new attempt after switching away from a failed X provider on the same day', async () => {
+  const now = new Date('2026-09-16T12:00:00Z');
+  const gather = () => gatherSocialContext('alice', 'stock-project', {}, { x: 'https://x.com/stock' },
+    new Date('2026-09-13T22:00:00Z'), now);
+  state.fetch.mockRejectedValue(new Error('provider unavailable'));
+  try {
+    vi.stubEnv('X_SOCIAL_PROVIDER', 'twitterapi');
+    await gather();
+    await gather();
+    expect(state.fetch).toHaveBeenCalledOnce();
+    vi.stubEnv('X_SOCIAL_PROVIDER', 'blipbird');
+    await gather();
+    await gather();
+    expect(state.fetch).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
