@@ -50,11 +50,12 @@ const needsAction = or(
 
 // Everything that still needs an organizer, oldest first, plus the latest decisions.
 export async function listApplications() {
-  const [open, decided] = await Promise.all([
-    db.select().from(whatsappApplication).where(needsAction).orderBy(whatsappApplication.createdAt),
-    db.select().from(whatsappApplication).where(sql`not (${needsAction})`).orderBy(desc(whatsappApplication.reviewedAt)).limit(50),
-  ]);
-  return { open, decided };
+  // One snapshot for both lists, so a decision made mid-read can't show a request twice.
+  return db.transaction(async (tx) => {
+    const open = await tx.select().from(whatsappApplication).where(needsAction).orderBy(whatsappApplication.createdAt);
+    const decided = await tx.select().from(whatsappApplication).where(sql`not (${needsAction})`).orderBy(desc(whatsappApplication.reviewedAt)).limit(50);
+    return { open, decided };
+  }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
 }
 
 export async function reviewApplication(id: string, decision: 'approved' | 'rejected', reviewerId: string) {
