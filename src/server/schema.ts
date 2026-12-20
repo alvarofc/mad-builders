@@ -366,7 +366,6 @@ export const whatsappApplication = appPrivate.table(
   },
   (table) => [
     uniqueIndex('whatsapp_application_email_uidx').on(table.email),
-    index('whatsapp_application_status_created_idx').on(table.status, table.createdAt),
     check('whatsapp_application_status_check', sql`${table.status} in ('pending', 'approved', 'rejected')`),
   ],
 ).enableRLS();

@@ -1,4 +1,5 @@
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { createHash } from 'node:crypto';
+import { and, desc, eq, isNull, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { normalizeSocialUrl, socialPlatforms, type SocialLinks } from '../lib/socials';
 import { db } from './db';
@@ -36,25 +37,24 @@ export function parseApplication(form: URLSearchParams): WhatsappApplicationInpu
   return { name, email: email.data, socialLinks, building };
 }
 
-// A pending request can be edited by sending the form again. Decided ones stay as they are.
+// First answers win. Nothing proves the sender owns the email, so a second
+// submission must not replace what an organizer is about to judge.
 export async function submitApplication(input: WhatsappApplicationInput) {
-  const rows = await db
-    .insert(whatsappApplication)
-    .values(input)
-    .onConflictDoUpdate({
-      target: whatsappApplication.email,
-      set: { name: input.name, socialLinks: input.socialLinks, building: input.building, updatedAt: sql`now()` },
-      setWhere: eq(whatsappApplication.status, 'pending'),
-    })
-    .returning({ id: whatsappApplication.id });
-  return rows.length > 0;
+  await db.insert(whatsappApplication).values(input).onConflictDoNothing({ target: whatsappApplication.email });
 }
 
-export function listApplications() {
-  return db.select().from(whatsappApplication).orderBy(
-    sql`case when ${whatsappApplication.status} = 'pending' then 0 else 1 end`,
-    desc(whatsappApplication.createdAt),
-  ).limit(200);
+const needsAction = or(
+  eq(whatsappApplication.status, 'pending'),
+  and(eq(whatsappApplication.status, 'approved'), isNull(whatsappApplication.inviteSentAt)),
+);
+
+// Everything that still needs an organizer, oldest first, plus the latest decisions.
+export async function listApplications() {
+  const [open, decided] = await Promise.all([
+    db.select().from(whatsappApplication).where(needsAction).orderBy(whatsappApplication.createdAt),
+    db.select().from(whatsappApplication).where(sql`not (${needsAction})`).orderBy(desc(whatsappApplication.reviewedAt)).limit(50),
+  ]);
+  return { open, decided };
 }
 
 export async function reviewApplication(id: string, decision: 'approved' | 'rejected', reviewerId: string) {
@@ -66,11 +66,11 @@ export async function reviewApplication(id: string, decision: 'approved' | 'reje
   return row ?? null;
 }
 
-export async function getApprovedApplication(id: string) {
+export async function getUnsentInvite(id: string) {
   const [row] = await db
     .select()
     .from(whatsappApplication)
-    .where(and(eq(whatsappApplication.id, id), eq(whatsappApplication.status, 'approved')))
+    .where(and(eq(whatsappApplication.id, id), eq(whatsappApplication.status, 'approved'), isNull(whatsappApplication.inviteSentAt)))
     .limit(1);
   return row ?? null;
 }
@@ -85,7 +85,8 @@ export async function sendWhatsappInvite(application: { id: string; name: string
     headers: {
       Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json',
       // Resend drops repeats of the same key for 24 hours, so a double click sends one email.
-      'Idempotency-Key': `whatsapp-invite:${application.id}`,
+      // The link is part of the key: after a link reset, the retry carries a new body.
+      'Idempotency-Key': `whatsapp-invite:${application.id}:${createHash('sha256').update(inviteUrl).digest('hex').slice(0, 16)}`,
     },
     body: JSON.stringify({
       from: 'mad.builders <hello@email.mad.builders>', to: [application.email],

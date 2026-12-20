@@ -15,5 +15,4 @@ CREATE TABLE "app_private"."whatsapp_application" (
 --> statement-breakpoint
 ALTER TABLE "app_private"."whatsapp_application" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "app_private"."whatsapp_application" ADD CONSTRAINT "whatsapp_application_reviewed_by_user_id_fk" FOREIGN KEY ("reviewed_by") REFERENCES "app_private"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-CREATE UNIQUE INDEX "whatsapp_application_email_uidx" ON "app_private"."whatsapp_application" USING btree ("email");--> statement-breakpoint
-CREATE INDEX "whatsapp_application_status_created_idx" ON "app_private"."whatsapp_application" USING btree ("status","created_at");
+CREATE UNIQUE INDEX "whatsapp_application_email_uidx" ON "app_private"."whatsapp_application" USING btree ("email");

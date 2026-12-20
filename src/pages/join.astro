@@ -10,6 +10,7 @@ export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'no-store');
 
 let error = '';
+let status = 400;
 let values: Record<string, string> = {};
 
 if (Astro.request.method === 'POST') {
@@ -25,17 +26,20 @@ if (Astro.request.method === 'POST') {
       error = parsed;
     } else if (!(await allowAnonymousWrite(Astro.request, 'whatsapp-join'))) {
       error = 'Too many requests. Try again in a minute.';
+      status = 429;
     } else {
       try {
         await submitApplication(parsed);
         return Astro.redirect('/join?sent=1', 303);
       } catch (cause) {
-        console.error('whatsapp application failed', cause);
+        // Drizzle errors carry the bound values. Keep the applicant's answers out of the logs.
+        console.error('whatsapp application failed', cause instanceof Error ? cause.name : 'unknown error');
         error = 'We couldn’t save your request. Try again in a minute.';
+        status = 500;
       }
     }
   }
-  Astro.response.status = 400;
+  Astro.response.status = status;
 }
 
 const sent = Astro.url.searchParams.has('sent') && !error;
@@ -52,7 +56,7 @@ const sent = Astro.url.searchParams.has('sent') && !error;
         <h1 class="work-title">{sent ? 'Request sent.' : 'Join the WhatsApp group'}</h1>
         <p class="work-intro">
           {sent
-            ? 'Thanks. A person reads every request. If it’s a fit, the invite link lands in your inbox.'
+            ? 'Thanks. A person reads every request and emails the invite link if it’s a fit. Asked before? We already have your answers.'
             : 'Builders in Madrid use it to share progress, ask for help and hear about events first. Tell us who you are and what you’re working on. We read every request by hand and email the invite if it’s a fit.'}
         </p>
       </div>

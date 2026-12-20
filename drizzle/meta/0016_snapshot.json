@@ -1,5 +1,5 @@
 {
-  "id": "15b55aeb-20a3-42e5-9e4d-a6ac01804436",
+  "id": "5c2d5bf0-36d5-425b-82ee-0d62c10906e8",
   "prevId": "169beea5-2690-4773-b520-6af1ac0472a0",
   "version": "7",
   "dialect": "postgresql",
@@ -2247,27 +2247,6 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "whatsapp_application_status_created_idx": {
-          "name": "whatsapp_application_status_created_idx",
-          "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}

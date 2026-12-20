@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { isOrganizer } from '../../server/organizers';
 import { allowWrite } from '../../server/rate-limit';
-import { getApprovedApplication, reviewApplication, sendWhatsappInvite } from '../../server/whatsapp';
+import { getUnsentInvite, reviewApplication, sendWhatsappInvite } from '../../server/whatsapp';
 
 export const prerender = false;
 
@@ -16,7 +16,7 @@ export const POST: APIRoute = async ({ request, locals, url, redirect }) => {
   const data = await request.formData();
   const id = String(data.get('id') ?? '');
   const action = String(data.get('action') ?? '');
-  if (!/^[0-9a-f-]{36}$/.test(id)) return fail('Unknown request.');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return fail('Unknown request.');
 
   let application;
   if (action === 'approve' || action === 'reject') {
@@ -24,7 +24,7 @@ export const POST: APIRoute = async ({ request, locals, url, redirect }) => {
     if (!application) return redirect('/join/review?notice=stale', 303);
     if (action === 'reject') return redirect('/join/review', 303);
   } else if (action === 'resend') {
-    application = await getApprovedApplication(id);
+    application = await getUnsentInvite(id);
     if (!application) return redirect('/join/review?notice=stale', 303);
   } else {
     return fail('Unknown review action.');
@@ -33,7 +33,7 @@ export const POST: APIRoute = async ({ request, locals, url, redirect }) => {
   try {
     await sendWhatsappInvite(application);
   } catch (cause) {
-    console.error('whatsapp invite failed', cause);
+    console.error('whatsapp invite failed', cause instanceof Error ? cause.message : 'unknown error');
     return redirect('/join/review?notice=unsent', 303);
   }
   return redirect('/join/review', 303);

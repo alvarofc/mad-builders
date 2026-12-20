@@ -11,8 +11,9 @@ const currentUser = Astro.locals.user;
 if (!currentUser) return Astro.redirect('/login?next=/join/review');
 if (!(await isOrganizer(currentUser.id))) return new Response(null, { status: 404 });
 
-const applications = await listApplications();
-const pending = applications.filter((application) => application.status === 'pending').length;
+const { open, decided } = await listApplications();
+const applications = [...open, ...decided];
+const pending = open.filter((application) => application.status === 'pending').length;
 const notices: Record<string, string> = {
   stale: 'Someone already decided on that request. The list is up to date now.',
   unsent: 'Approved, but the invite email didn’t go out. Check RESEND_API_KEY and WHATSAPP_INVITE_URL, then use “send invite”.',
@@ -37,7 +38,7 @@ const date = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: 
       {applications.length === 0 && <p class="work-copy">No requests yet. The form is at <a href="/join">/join</a>.</p>}
       <ol class="review-list">
         {applications.map((application) => (
-          <li class="review-item" data-status={application.status}>
+          <li class="review-item" data-done={decided.includes(application) ? '' : undefined}>
             <div class="review-head">
               <h2>{application.name}</h2>
               <span class="mono review-status">
@@ -98,8 +99,8 @@ const date = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: 
     padding: 24px 0;
   }
 
-  .review-item:not([data-status='pending']) {
-    opacity: 0.62;
+  .review-item[data-done] {
+    color: var(--green-dim);
   }
 
   .review-head {
