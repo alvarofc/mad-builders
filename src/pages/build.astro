@@ -19,9 +19,9 @@ if (inviteToken) Astro.response.headers.set('Referrer-Policy', 'strict-origin');
 const currentUser = Astro.locals.user;
 const currentProfile = currentUser ? await Astro.locals.timing.measure('profile', () => getProfileByUserId(currentUser.id)) : null;
 const personalSocials = currentUser && currentProfile ? await getUserSocialLinks(currentUser.id) : {};
-const xProvider = xReadsAvailable() ? xProviderName() : undefined;
-const socialEnabled = Boolean((import.meta.env.HARVESTAPI_KEY && (personalSocials.linkedin || currentProfile?.socialLinks?.linkedin))
-  || (xProvider && (personalSocials.x || currentProfile?.socialLinks?.x)));
+const linkedinEnabled = Boolean(import.meta.env.HARVESTAPI_KEY && (personalSocials.linkedin || currentProfile?.socialLinks?.linkedin));
+const xProvider = (personalSocials.x || currentProfile?.socialLinks?.x) && xReadsAvailable() ? xProviderName() : undefined;
+const socialEnabled = Boolean(linkedinEnabled || xProvider);
 const ownedProjects = currentUser ? await listOwnedProjects(currentUser.id) : [];
 const selectedWeekDate = Astro.url.searchParams.get('week');
 const buildState = currentProfile ? await Astro.locals.timing.measure('build_state', () => getBuildState(currentProfile.id, selectedWeekDate)) : null;
@@ -246,8 +246,9 @@ const askedToJoin = Astro.url.searchParams.has('join') || Astro.url.searchParams
                   projectName={currentProfile.projectName}
                   improveEnabled={Boolean(import.meta.env.CEREBRAS_API_KEY)}
                   socialEnabled={socialEnabled}
+                  linkedinEnabled={linkedinEnabled}
                   xProvider={xProvider}
-                  socialVersion={JSON.stringify([personalSocials, currentProfile.socialLinks, xProvider])}
+                  socialVersion={JSON.stringify([personalSocials, currentProfile.socialLinks, linkedinEnabled, xProvider])}
                   projectId={currentProfile.id}
                   draftKey={`weekly:${currentProfile.id}:${buildState.currentWeek?.id}`}
                   commitmentId={buildState.currentCommitment?.id}

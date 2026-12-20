@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { SocialSnapshot } from '../lib/socials';
 
@@ -33,6 +33,13 @@ vi.mock('./social-posts', async original => ({
   ...await original<typeof import('./social-posts')>(), fetchSocialAccount: state.fetch,
 }));
 import { gatherSocialContext } from './social-context';
+
+beforeEach(() => {
+  vi.stubEnv('TWITTERAPI_IO_KEY', 'fixture');
+  vi.stubEnv('BLIPBIRD_API_KEY', 'fixture');
+  vi.stubEnv('HARVESTAPI_KEY', 'fixture');
+});
+afterEach(() => { vi.unstubAllEnvs(); });
 
 beforeEach(() => { state.cache.clear(); state.snapshots.clear(); state.fetch.mockReset(); });
 
@@ -92,4 +99,21 @@ it('allows one new attempt after switching away from a failed X provider on the 
   } finally {
     vi.unstubAllEnvs();
   }
+});
+
+it('keeps the daily slot available when the selected key is configured later', async () => {
+  const now = new Date('2026-09-16T12:00:00Z');
+  const gather = () => gatherSocialContext('alice', 'stock-project', {}, { x: 'https://x.com/stock' },
+    new Date('2026-09-13T22:00:00Z'), now);
+  vi.stubEnv('X_SOCIAL_PROVIDER', 'blipbird');
+  vi.stubEnv('BLIPBIRD_API_KEY', '');
+  await gather();
+  expect(state.cache.size).toBe(0);
+  expect(state.fetch).not.toHaveBeenCalled();
+  vi.stubEnv('BLIPBIRD_API_KEY', 'configured');
+  state.fetch.mockResolvedValue({ observedAt: now.toISOString(), posts: [], warnings: [], followers: null });
+  await gather();
+  await gather();
+  expect(state.fetch).toHaveBeenCalledOnce();
+  expect(state.snapshots.size).toBe(1);
 });

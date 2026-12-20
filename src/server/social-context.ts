@@ -2,7 +2,7 @@ import { cachedSocialRequest } from './social-cache';
 import { and, desc, eq, gte, lte, or } from 'drizzle-orm';
 import { db } from './db';
 import { socialSnapshot } from './schema';
-import { fetchSocialAccount, inSocialWeek, socialAccounts, xProviderName } from './social-posts';
+import { fetchSocialAccount, inSocialWeek, socialAccounts, xProviderName, xReadsAvailable } from './social-posts';
 import type { AudienceChange, SocialLinks, SocialPost, SocialSnapshot } from '../lib/socials';
 
 const interactions = (post: SocialPost) => {
@@ -70,6 +70,8 @@ export async function gatherSocialContext(userId: string, projectId: string, per
     let current = history.find(row => row.payload.observedAt.startsWith(day))?.payload;
     if (!cachedOnly && (!current || refresh)) {
       try {
+        // Missing credentials must not consume a daily attempt before a reader can run.
+        if (source.platform === 'x' ? !xReadsAvailable() : !import.meta.env.HARVESTAPI_KEY) throw new Error('provider_unavailable');
         const input = [source.platform, source.account.toLowerCase()];
         // Keep existing LinkedIn and legacy claims. A failed legacy read must not use up the new provider's slot.
         if (source.platform === 'x' && xProviderName() === 'Blipbird') input.push('blipbird');

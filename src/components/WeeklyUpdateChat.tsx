@@ -7,7 +7,7 @@ import { audienceChangesSchema, socialPostsSchema, type AudienceChange, type Soc
 import { submitApiForm } from '../scripts/submit-api-form';
 import '../styles/weekly-chat.css';
 
-type Props = WeeklyUpdateProps & { projectName: string; userId: string; socialEnabled?: boolean; socialVersion?: string; xProvider?: string };
+type Props = WeeklyUpdateProps & { projectName: string; userId: string; socialEnabled?: boolean; socialVersion?: string; linkedinEnabled?: boolean; xProvider?: string };
 const socialRequest = 'Review my social activity for this project and week. Suggest only relevant new facts that are not already in my draft.';
 const openingRequest = 'Help me start my weekly check-in using the context already available.';
 
@@ -283,8 +283,8 @@ function Conversation(props: Props) {
       </aside>
       <details className="coach-context coach-socials">
         <summary>Social context{socialPosts.length ? ` · ${socialPosts.length} sources` : ''}<span className="coach-social-status" data-state={socialCheckState} role="status"><span className="coach-status-dot" aria-hidden="true" />{socialCheckLabel}</span></summary>
-        <p>When you open an update, we check your saved LinkedIn and X accounts for relevant progress. We share LinkedIn URLs with HarvestAPI. {props.xProvider && `We share X handles with ${props.xProvider}. `}We send posts and metrics to Cerebras for review. You decide what to publish.</p>
-        <p>We read one recent page per account and reuse daily snapshots. Older or busy weeks may be incomplete. Follower comparisons start after two dated observations; interactions are totals at the time checked. <a href="/settings#socials">Manage social links</a>.</p>
+        <p>{props.linkedinEnabled && 'We share LinkedIn URLs with HarvestAPI. '}{props.xProvider && `We share X handles with ${props.xProvider}. `}We send available posts and metrics to Cerebras for review. You decide what to publish.</p>
+        <p>For connected accounts, we read one recent page per account and reuse daily snapshots. Older or busy weeks may be incomplete. Follower comparisons start after two dated observations; interactions are totals at the time checked. <a href="/settings#socials">Manage social links</a>.</p>
         <button type="button" className="work-button secondary" disabled={!ready || pending || saving || messages.length >= 40}
           onClick={() => { setReviewing(false); void send(true, false, true); }}>{importing ? 'Refreshing…' : 'Refresh social activity'}</button>
         <p>One extra refresh per account per day. Repeated clicks reuse that refresh.</p>
