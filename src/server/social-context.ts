@@ -70,12 +70,15 @@ export async function gatherSocialContext(userId: string, projectId: string, per
     let current = history.find(row => row.payload.observedAt.startsWith(day))?.payload;
     if (!cachedOnly && (!current || refresh)) {
       try {
-        // Missing credentials must not consume a daily attempt before a reader can run.
-        if (source.platform === 'x' ? !xReadsAvailable() : !import.meta.env.HARVESTAPI_KEY) throw new Error('provider_unavailable');
         const input = [source.platform, source.account.toLowerCase()];
-        // Keep existing LinkedIn and legacy claims. A failed legacy read must not use up the new provider's slot.
-        if (source.platform === 'x' && xProviderName() === 'Blipbird') input.push('blipbird');
-        current = await cachedSocialRequest(refresh ? 'provider-refresh-v1' : 'provider-v1', input, () => fetchSocialAccount(source, now), now);
+        const canClaim = source.platform === 'x' ? xReadsAvailable() : Boolean(import.meta.env.HARVESTAPI_KEY);
+        if (source.platform === 'x') {
+          const provider = xProviderName();
+          if (!provider) throw new Error('Unknown X provider.');
+          if (provider === 'Blipbird') input.push('blipbird');
+        }
+        current = await cachedSocialRequest(refresh ? 'provider-refresh-v1' : 'provider-v1', input,
+          () => fetchSocialAccount(source, now), now, canClaim);
         await db.insert(socialSnapshot).values({ userId, projectId, account: source.account, observedOn: day, payload: current })
           .onConflictDoUpdate({ target: [socialSnapshot.userId, socialSnapshot.projectId, socialSnapshot.account, socialSnapshot.observedOn], set: { payload: current } });
       } catch {

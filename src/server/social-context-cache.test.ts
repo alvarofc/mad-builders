@@ -117,3 +117,17 @@ it('keeps the daily slot available when the selected key is configured later', a
   expect(state.fetch).toHaveBeenCalledOnce();
   expect(state.snapshots.size).toBe(1);
 });
+
+it('can reuse a ready X page after the selected key is removed', async () => {
+  const now = new Date('2026-09-16T12:00:00Z');
+  const gather = (user: string) => gatherSocialContext(user, 'stock-project', {}, { x: 'https://x.com/stock' },
+    new Date('2026-09-13T22:00:00Z'), now);
+  vi.stubEnv('X_SOCIAL_PROVIDER', 'blipbird');
+  state.fetch.mockResolvedValue({ observedAt: now.toISOString(), posts: [], warnings: [], followers: null });
+  await gather('alice');
+  vi.stubEnv('BLIPBIRD_API_KEY', '');
+  await gather('bob');
+  expect(state.snapshots.size).toBe(2);
+  expect(state.fetch).toHaveBeenCalledOnce();
+  expect(state.cache.size).toBe(1);
+});
