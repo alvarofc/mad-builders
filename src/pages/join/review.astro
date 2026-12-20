@@ -1,0 +1,151 @@
+---
+import ProductLayout from '../../layouts/ProductLayout.astro';
+import { socialPlatforms } from '../../lib/socials';
+import { isOrganizer } from '../../server/organizers';
+import { listApplications } from '../../server/whatsapp';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const currentUser = Astro.locals.user;
+if (!currentUser) return Astro.redirect('/login?next=/join/review');
+if (!(await isOrganizer(currentUser.id))) return new Response(null, { status: 404 });
+
+const { open, decided } = await listApplications();
+const applications = [...open, ...decided];
+const pending = open.filter((application) => application.status === 'pending').length;
+const notices: Record<string, string> = {
+  stale: 'Someone already decided on that request. The list is up to date now.',
+  unsent: 'Approved, but the invite email didn’t go out. Check RESEND_API_KEY and WHATSAPP_INVITE_URL, then use “send invite”.',
+};
+const notice = notices[Astro.url.searchParams.get('notice') ?? ''];
+const labelFor = Object.fromEntries(socialPlatforms.map(({ key, label }) => [key, label]));
+const date = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+---
+
+<ProductLayout title="WhatsApp requests - mad.builders" noindex signedIn>
+  <div class="work-page">
+    <header class="work-hero">
+      <div class="wrap">
+        <p class="work-kicker">organizers</p>
+        <h1 class="work-title">WhatsApp requests</h1>
+        <p class="work-intro">{pending} waiting. Approving emails the invite link straight away.</p>
+      </div>
+    </header>
+
+    <section class="wrap review-shell">
+      {notice && <p class="review-notice" role="status">{notice}</p>}
+      {applications.length === 0 && <p class="work-copy">No requests yet. The form is at <a href="/join">/join</a>.</p>}
+      <ol class="review-list">
+        {applications.map((application) => (
+          <li class="review-item" data-done={decided.includes(application) ? '' : undefined}>
+            <div class="review-head">
+              <h2>{application.name}</h2>
+              <span class="mono review-status">
+                {application.status === 'approved' && !application.inviteSentAt ? 'approved · invite not sent' : application.status}
+              </span>
+            </div>
+            <p class="mono review-meta">
+              <a href={`mailto:${application.email}`}>{application.email}</a> · {date.format(application.createdAt)}
+            </p>
+            <ul class="mono review-socials">
+              {Object.entries(application.socialLinks).map(([key, href]) => (
+                <li><a href={href} target="_blank" rel="noopener noreferrer">{labelFor[key] ?? key} ↗</a></li>
+              ))}
+            </ul>
+            <p class="review-building">{application.building}</p>
+            {application.status === 'pending' && (
+              <form method="post" action="/api/whatsapp-review" class="review-actions">
+                <input type="hidden" name="id" value={application.id} />
+                <button class="work-button" name="action" value="approve">approve and email invite</button>
+                <button class="work-button secondary" name="action" value="reject">decline</button>
+              </form>
+            )}
+            {application.status === 'approved' && !application.inviteSentAt && (
+              <form method="post" action="/api/whatsapp-review" class="review-actions">
+                <input type="hidden" name="id" value={application.id} />
+                <button class="work-button" name="action" value="resend">send invite</button>
+              </form>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</ProductLayout>
+
+<style>
+  .review-shell {
+    padding-top: 32px;
+    padding-bottom: 72px;
+  }
+
+  .review-notice {
+    margin: 0 0 24px;
+    color: var(--status-error);
+    font-weight: 500;
+  }
+
+  .review-list {
+    display: grid;
+    max-width: 760px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .review-item {
+    border-bottom: 1px solid var(--green-line);
+    padding: 24px 0;
+  }
+
+  .review-item[data-done] {
+    color: var(--green-dim);
+  }
+
+  .review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+
+  .review-head h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .review-status,
+  .review-meta,
+  .review-socials {
+    color: var(--green-dim);
+    font-size: 12px;
+  }
+
+  .review-meta {
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  .review-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .review-building {
+    margin: 14px 0 0;
+    white-space: pre-line;
+  }
+
+  .review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+</style>

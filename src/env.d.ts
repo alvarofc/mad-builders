@@ -12,6 +12,7 @@ interface ImportMetaEnv {
   readonly HARVESTAPI_KEY?: string;
   readonly TWITTERAPI_IO_KEY?: string;
   readonly ORGANIZER_GITHUB_IDS?: string;
+  readonly WHATSAPP_INVITE_URL?: string;
   readonly ABUSE_REPORT_EMAIL?: string;
   readonly RESEND_API_KEY?: string;
   readonly CRON_SECRET?: string;

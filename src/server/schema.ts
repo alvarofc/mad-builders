@@ -346,3 +346,26 @@ export const socialCache = appPrivate.table('social_cache', {
   status: text('status').notNull(),
   payload: jsonb('payload').$type<unknown>(),
 }).enableRLS();
+
+// People asking to join the WhatsApp group. The invite link stays private:
+// an organizer approves each request and the link goes out by email.
+export const whatsappApplication = appPrivate.table(
+  'whatsapp_application',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    email: text('email').notNull(),
+    socialLinks: jsonb('social_links').$type<SocialLinks>().default({}).notNull(),
+    building: text('building').notNull(),
+    status: text('status').default('pending').notNull(),
+    reviewedBy: text('reviewed_by').references(() => user.id, { onDelete: 'set null' }),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    inviteSentAt: timestamp('invite_sent_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('whatsapp_application_email_uidx').on(table.email),
+    check('whatsapp_application_status_check', sql`${table.status} in ('pending', 'approved', 'rejected')`),
+  ],
+).enableRLS();

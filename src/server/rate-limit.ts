@@ -28,3 +28,10 @@ export async function allowWrite(request: Request, userId: string, action: strin
   if (!(await consume(`${action}:user:${userId}`, max))) return false;
   return ip ? consume(`${action}:ip:${ip}`, 120) : true;
 }
+
+// For public forms with no signed-in user. Limits by IP only.
+export async function allowAnonymousWrite(request: Request, action: string, max = 5) {
+  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  const ip = forwarded || request.headers.get('x-real-ip');
+  return ip ? consume(`${action}:ip:${ip}`, max) : true;
+}
