@@ -55,10 +55,10 @@ const sent = Astro.url.searchParams.has('sent') && !error;
     <header class="work-hero">
       <div class="wrap">
         <p class="work-kicker">whatsapp community</p>
-        <h1 class="work-title">{sent ? 'Request sent.' : 'Join the WhatsApp group'}</h1>
+        <h1 class="work-title">{sent ? 'Thanks for asking.' : 'Join the WhatsApp group'}</h1>
         <p class="work-intro">
           {sent
-            ? 'Thanks. A person reads every request and emails the invite link if it’s a fit. Asked before? We already have your answers.'
+            ? 'Organizers read requests by hand and email the invite link when it’s a fit. Asked before with this email? We keep the first answers, so there’s nothing more to send.'
             : 'Builders in Madrid use it to share progress, ask for help and hear about events first. Tell us who you are and what you’re working on. We read every request by hand and email the invite if it’s a fit.'}
         </p>
       </div>
