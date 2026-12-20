@@ -33,7 +33,9 @@ if (Astro.request.method === 'POST') {
         return Astro.redirect('/join?sent=1', 303);
       } catch (cause) {
         // Drizzle errors carry the bound values. Keep the applicant's answers out of the logs.
-        console.error('whatsapp application failed', cause instanceof Error ? cause.name : 'unknown error');
+        // The Postgres code (e.g. 23505) says what went wrong without any of the answers.
+        const { code } = ((cause as { cause?: { code?: unknown } })?.cause ?? cause ?? {}) as { code?: unknown };
+        console.error('whatsapp application failed', typeof code === 'string' ? code : 'no error code');
         error = 'We couldn’t save your request. Try again in a minute.';
         status = 500;
       }
