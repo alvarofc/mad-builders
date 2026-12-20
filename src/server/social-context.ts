@@ -2,7 +2,7 @@ import { cachedSocialRequest } from './social-cache';
 import { and, desc, eq, gte, lte, or } from 'drizzle-orm';
 import { db } from './db';
 import { socialSnapshot } from './schema';
-import { fetchSocialAccount, inSocialWeek, socialAccounts } from './social-posts';
+import { fetchSocialAccount, inSocialWeek, socialAccounts, xProviderName, xReadsAvailable } from './social-posts';
 import type { AudienceChange, SocialLinks, SocialPost, SocialSnapshot } from '../lib/socials';
 
 const interactions = (post: SocialPost) => {
@@ -70,7 +70,15 @@ export async function gatherSocialContext(userId: string, projectId: string, per
     let current = history.find(row => row.payload.observedAt.startsWith(day))?.payload;
     if (!cachedOnly && (!current || refresh)) {
       try {
-        current = await cachedSocialRequest(refresh ? 'provider-refresh-v1' : 'provider-v1', [source.platform, source.account.toLowerCase()], () => fetchSocialAccount(source, now), now);
+        const input = [source.platform, source.account.toLowerCase()];
+        const canClaim = source.platform === 'x' ? xReadsAvailable() : Boolean(import.meta.env.HARVESTAPI_KEY);
+        if (source.platform === 'x') {
+          const provider = xProviderName();
+          if (!provider) throw new Error('Unknown X provider.');
+          if (provider === 'Blipbird') input.push('blipbird');
+        }
+        current = await cachedSocialRequest(refresh ? 'provider-refresh-v1' : 'provider-v1', input,
+          () => fetchSocialAccount(source, now), now, canClaim);
         await db.insert(socialSnapshot).values({ userId, projectId, account: source.account, observedOn: day, payload: current })
           .onConflictDoUpdate({ target: [socialSnapshot.userId, socialSnapshot.projectId, socialSnapshot.account, socialSnapshot.observedOn], set: { payload: current } });
       } catch {

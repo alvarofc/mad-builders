@@ -11,6 +11,8 @@ interface ImportMetaEnv {
   readonly CEREBRAS_MODEL?: string;
   readonly HARVESTAPI_KEY?: string;
   readonly TWITTERAPI_IO_KEY?: string;
+  readonly X_SOCIAL_PROVIDER?: 'twitterapi' | 'blipbird';
+  readonly BLIPBIRD_API_KEY?: string;
   readonly ORGANIZER_GITHUB_IDS?: string;
   readonly WHATSAPP_INVITE_URL?: string;
   readonly ABUSE_REPORT_EMAIL?: string;

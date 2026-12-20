@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { SocialSnapshot } from '../lib/socials';
 
@@ -33,6 +33,13 @@ vi.mock('./social-posts', async original => ({
   ...await original<typeof import('./social-posts')>(), fetchSocialAccount: state.fetch,
 }));
 import { gatherSocialContext } from './social-context';
+
+beforeEach(() => {
+  vi.stubEnv('TWITTERAPI_IO_KEY', 'fixture');
+  vi.stubEnv('BLIPBIRD_API_KEY', 'fixture');
+  vi.stubEnv('HARVESTAPI_KEY', 'fixture');
+});
+afterEach(() => { vi.unstubAllEnvs(); });
 
 beforeEach(() => { state.cache.clear(); state.snapshots.clear(); state.fetch.mockReset(); });
 
@@ -73,4 +80,75 @@ it('shares provider claims across users and caps manual refreshes even across co
   await gather('charlie', true);
   expect(state.fetch).toHaveBeenCalledTimes(2);
   expect([...state.snapshots.values()].every(row => row.payload.followers === 1200)).toBe(true);
+});
+
+it('allows one new attempt after switching away from a failed X provider on the same day', async () => {
+  const now = new Date('2026-09-16T12:00:00Z');
+  const gather = () => gatherSocialContext('alice', 'stock-project', {}, { x: 'https://x.com/stock' },
+    new Date('2026-09-13T22:00:00Z'), now);
+  state.fetch.mockRejectedValue(new Error('provider unavailable'));
+  try {
+    vi.stubEnv('X_SOCIAL_PROVIDER', 'twitterapi');
+    await gather();
+    await gather();
+    expect(state.fetch).toHaveBeenCalledOnce();
+    vi.stubEnv('X_SOCIAL_PROVIDER', 'blipbird');
+    await gather();
+    await gather();
+    expect(state.fetch).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it('keeps the daily slot available when the selected key is configured later', async () => {
+  const now = new Date('2026-09-16T12:00:00Z');
+  const gather = () => gatherSocialContext('alice', 'stock-project', {}, { x: 'https://x.com/stock' },
+    new Date('2026-09-13T22:00:00Z'), now);
+  vi.stubEnv('X_SOCIAL_PROVIDER', 'blipbird');
+  vi.stubEnv('BLIPBIRD_API_KEY', '');
+  await gather();
+  expect(state.cache.size).toBe(0);
+  expect(state.fetch).not.toHaveBeenCalled();
+  vi.stubEnv('BLIPBIRD_API_KEY', 'configured');
+  state.fetch.mockResolvedValue({ observedAt: now.toISOString(), posts: [], warnings: [], followers: null });
+  await gather();
+  await gather();
+  expect(state.fetch).toHaveBeenCalledOnce();
+  expect(state.snapshots.size).toBe(1);
+});
+
+it('can reuse a ready X page after the selected key is removed', async () => {
+  const now = new Date('2026-09-16T12:00:00Z');
+  const gather = (user: string) => gatherSocialContext(user, 'stock-project', {}, { x: 'https://x.com/stock' },
+    new Date('2026-09-13T22:00:00Z'), now);
+  vi.stubEnv('X_SOCIAL_PROVIDER', 'blipbird');
+  state.fetch.mockResolvedValue({ observedAt: now.toISOString(), posts: [], warnings: [], followers: null });
+  await gather('alice');
+  vi.stubEnv('BLIPBIRD_API_KEY', '');
+  await gather('bob');
+  expect(state.snapshots.size).toBe(2);
+  expect(state.fetch).toHaveBeenCalledOnce();
+  expect(state.cache.size).toBe(1);
+});
+
+it('keeps a saved page after an X provider switch until refresh or the next UTC day', async () => {
+  const start = new Date('2026-09-13T22:00:00Z');
+  const today = new Date('2026-09-16T23:59:00Z');
+  const tomorrow = new Date('2026-09-17T00:01:00Z');
+  const gather = (now: Date, refresh = false) => gatherSocialContext('alice', 'stock-project', {},
+    { x: 'https://x.com/stock' }, start, now, undefined, refresh);
+  state.fetch.mockImplementation(async (_source, now: Date) => ({
+    observedAt: now.toISOString(), posts: [], warnings: [], followers: null,
+  }));
+  vi.stubEnv('X_SOCIAL_PROVIDER', 'twitterapi');
+  await gather(today);
+  vi.stubEnv('X_SOCIAL_PROVIDER', 'blipbird');
+  await gather(today);
+  expect(state.fetch).toHaveBeenCalledOnce();
+  await gather(today, true);
+  await gather(today, true);
+  expect(state.fetch).toHaveBeenCalledTimes(2);
+  await gather(tomorrow);
+  expect(state.fetch).toHaveBeenCalledTimes(3);
 });
