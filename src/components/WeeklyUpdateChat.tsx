@@ -287,7 +287,7 @@ function Conversation(props: Props) {
         <p>For connected accounts, we read one recent page per account and reuse daily snapshots. Older or busy weeks may be incomplete. Follower comparisons start after two dated observations; interactions are totals at the time checked. <a href="/settings#socials">Manage social links</a>.</p>
         <button type="button" className="work-button secondary" disabled={!ready || pending || saving || messages.length >= 40}
           onClick={() => { setReviewing(false); void send(true, false, true); }}>{importing ? 'Refreshing…' : 'Refresh social activity'}</button>
-        <p>One extra refresh per account per day. Repeated clicks reuse that refresh.</p>
+        <p>{props.xProvider && "If the X provider changes, we keep today’s snapshot until the next UTC day. Use Refresh social activity to check sooner. "}One extra refresh per account per day. Repeated clicks reuse that refresh.</p>
         {socialSuggestion && !values.summary.includes(socialSuggestion) && <div className="coach-source">
           <p className="work-label">Suggested addition</p><p>{socialSuggestion}</p>
           <button type="button" className="work-button secondary" disabled={pending || saving || `${values.summary}\n\n${socialSuggestion}`.trim().length > 1000}

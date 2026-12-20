@@ -131,3 +131,24 @@ it('can reuse a ready X page after the selected key is removed', async () => {
   expect(state.fetch).toHaveBeenCalledOnce();
   expect(state.cache.size).toBe(1);
 });
+
+it('keeps a saved page after an X provider switch until refresh or the next UTC day', async () => {
+  const start = new Date('2026-09-13T22:00:00Z');
+  const today = new Date('2026-09-16T23:59:00Z');
+  const tomorrow = new Date('2026-09-17T00:01:00Z');
+  const gather = (now: Date, refresh = false) => gatherSocialContext('alice', 'stock-project', {},
+    { x: 'https://x.com/stock' }, start, now, undefined, refresh);
+  state.fetch.mockImplementation(async (_source, now: Date) => ({
+    observedAt: now.toISOString(), posts: [], warnings: [], followers: null,
+  }));
+  vi.stubEnv('X_SOCIAL_PROVIDER', 'twitterapi');
+  await gather(today);
+  vi.stubEnv('X_SOCIAL_PROVIDER', 'blipbird');
+  await gather(today);
+  expect(state.fetch).toHaveBeenCalledOnce();
+  await gather(today, true);
+  await gather(today, true);
+  expect(state.fetch).toHaveBeenCalledTimes(2);
+  await gather(tomorrow);
+  expect(state.fetch).toHaveBeenCalledTimes(3);
+});

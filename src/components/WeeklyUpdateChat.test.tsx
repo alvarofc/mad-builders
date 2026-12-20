@@ -421,9 +421,11 @@ it('names the configured recipient of X handles in the weekly check disclosure',
   await act(async () => root.render(<WeeklyUpdateChat {...props} xProvider="Blipbird" />));
   expect(container.textContent).toContain('We share X handles with Blipbird.');
   expect(container.textContent).not.toContain('TwitterAPI.io');
+  expect(container.textContent).toContain('until the next UTC day');
   expect(container.textContent).not.toContain('HarvestAPI');
   await act(async () => root.render(<WeeklyUpdateChat {...props} linkedinEnabled />));
   expect(container.textContent).toContain('We share LinkedIn URLs with HarvestAPI.');
+  expect(container.textContent).not.toContain('the X provider changes');
   expect(container.textContent).not.toContain('We share X handles');
   await act(async () => root.render(<WeeklyUpdateChat {...props} linkedinEnabled xProvider="TwitterAPI.io" />));
   expect(container.textContent).toContain('HarvestAPI');
