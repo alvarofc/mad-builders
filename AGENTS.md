@@ -21,7 +21,6 @@ the single source of agent conventions for the repo; CLAUDE.md points here.
 
 ## Workflow
 
-- Never commit, stage, push, or open a PR unless the user explicitly asks for it.
 - Do not run checks, start a dev server, or open the page/browser unless the user
   explicitly asks for it.
 
