@@ -943,4 +943,15 @@ export const calendarEvents: CalendarEvent[] = [
     description:
       'Cañas a la Madrileña despide el año en Matadero con una tarde para tomar algo y conocer a otras personas que trabajan en tecnología o están montando una empresa en Madrid.',
   },
+  {
+    title: 'Bases de datos sin miedo y robots que razonan con Gemini',
+    date: '2027-01-20',
+    time: '18:45',
+    endTime: '21:00',
+    location: 'Celonis SL, Plaza de Manuel Gómez-Moreno 2, Madrid',
+    url: 'https://gdg.community.dev/events/details/google-gdg-madrid-presents-bases-de-datos-sin-miedo-y-robots-que-razonan-con-gemini/',
+    image: '/events/gdg-madrid-banner.png',
+    description:
+      'Carlos Hernández Martín y Francisco Barbeito dan dos charlas en castellano en GDG Madrid. Una trata de cómo migrar mil millones de documentos sin interrumpir el servicio y la otra, de cómo usar Gemini para que un robot interprete su entorno en 3D y se mueva en él.',
+  },
 ];
