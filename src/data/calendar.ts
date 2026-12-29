@@ -944,6 +944,39 @@ export const calendarEvents: CalendarEvent[] = [
       'Cañas a la Madrileña despide el año en Matadero con una tarde para tomar algo y conocer a otras personas que trabajan en tecnología o están montando una empresa en Madrid.',
   },
   {
+    title: 'Innobar: Financiación pública para startups',
+    date: '2027-01-12',
+    time: '18:00',
+    endTime: '20:30',
+    location: 'The Irish Rover, Avenida de Brasil 7, Madrid',
+    url: 'https://www.eventbrite.es/e/entradas-innobar-financiacion-publica-para-startups-1995455172136',
+    image: '/events/innobar-financiacion-publica.jpg',
+    description:
+      'Fundación madri+d reúne a emprendedores y especialistas para hablar de qué ayudas públicas encajan con cada startup y cómo preparar la solicitud. Después habrá bebida y picoteo.',
+  },
+  {
+    title: 'AI Socratic Madrid x IE University - CGC',
+    date: '2027-01-14',
+    time: '17:30',
+    endTime: '20:00',
+    location: 'IE University, IE Tower, Paseo de la Castellana 259E, Madrid',
+    url: 'https://luma.com/5ac4ppqw',
+    image: '/events/ai-socratic-madrid-ie-cgc.png',
+    description:
+      'Can Europe protect itself from AI-driven cyberattacks through regulation alone? AI Socratic Madrid and IE University’s Center for the Governance of Change host a discussion about who sets the rules and who takes responsibility when an AI agent attacks.',
+  },
+  {
+    title: 'Humans in the Loop · i = 3',
+    date: '2027-01-14',
+    time: '18:00',
+    endTime: '21:00',
+    location: 'Torre Emperador Castellana, planta 3, Paseo de la Castellana 259D, Madrid',
+    url: 'https://luma.com/73m2lryt',
+    image: '/events/humans-in-the-loop-3.png',
+    description:
+      'En el tercer encuentro de DevExpert, quienes programan con IA cuentan en tres charlas qué les funciona y qué les falla. A partir de las 20:00 habrá una hora para conversar con los demás asistentes.',
+  },
+  {
     title: 'Bases de datos sin miedo y robots que razonan con Gemini',
     date: '2027-01-20',
     time: '18:45',
