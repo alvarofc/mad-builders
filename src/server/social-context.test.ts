@@ -1,5 +1,5 @@
 vi.mock('./social-cache', () => ({ cachedSocialRequest: async (_kind: string, _input: unknown, run: () => Promise<unknown>) => run() }));
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { SocialPost, SocialSnapshot } from '../lib/socials';
 const mocks = vi.hoisted(() => ({ history: vi.fn(), write: vi.fn(), fetch: vi.fn(), where: vi.fn() }));
@@ -19,6 +19,13 @@ const post = (id: number, publishedAt = '2026-09-15T12:00:00Z', likes = 100): So
 const snapshot = (observedAt: string, followers: number | null, posts: SocialPost[] = []): SocialSnapshot => ({
   platform: 'x', scope: 'company', account: 'https://x.com/stock', providerId: '1', observedAt, followers, description: 'Stock for cafés.', posts, warnings: [],
 });
+beforeEach(() => {
+  vi.stubEnv('TWITTERAPI_IO_KEY', 'fixture');
+  vi.stubEnv('BLIPBIRD_API_KEY', 'fixture');
+  vi.stubEnv('HARVESTAPI_KEY', 'fixture');
+});
+afterEach(() => { vi.unstubAllEnvs(); });
+
 beforeEach(() => Object.values(mocks).forEach(mock => mock.mockReset()));
 
 it('never invents growth from a first reading, missing counts, small fluctuations, or a reassigned handle', () => {

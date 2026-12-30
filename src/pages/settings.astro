@@ -1,4 +1,5 @@
 ---
+import { xReadsAvailable } from '../server/social-posts';
 import SettingsTabs from '../components/SettingsTabs';
 import ProjectMark from '../components/ProjectMark.astro';
 import ProductLayout from '../layouts/ProductLayout.astro';
@@ -81,7 +82,7 @@ const personalSocials = await getUserSocialLinks(currentUser.id);
         <p class="work-label">social links</p>
         <h2 class="work-heading">Where you share your work.</h2>
         <SocialAccounts client:load projectId={currentProfile.id} personal={personalSocials} company={currentProfile.socialLinks ?? {}}
-          available={{ linkedin: Boolean(import.meta.env.HARVESTAPI_KEY), x: Boolean(import.meta.env.TWITTERAPI_IO_KEY) }}
+          available={{ linkedin: Boolean(import.meta.env.HARVESTAPI_KEY), x: xReadsAvailable() }}
           saved={Astro.url.searchParams.get('socials') === 'saved'} />
       </div>
       <div slot="team">
